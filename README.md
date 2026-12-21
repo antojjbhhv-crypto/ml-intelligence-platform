@@ -121,11 +121,15 @@ Detection by injected anomaly type (test):
 
 ### Docker Compose (one command)
 
-Requirements: Docker with the Compose plugin. Docker Engine must be running.
+Requirements: Docker with the Compose plugin and a running Docker Engine.
 
 ```bash
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+# set your own POSTGRES_PASSWORD in .env if needed
 docker compose up --build
 ```
+
+Database credentials are not hardcoded in `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` come from `.env` (template: `.env.example`; `.env` is gitignored). Without `POSTGRES_PASSWORD` Compose stops with a hint to create `.env`.
 
 Services:
 
@@ -235,6 +239,7 @@ Every successful prediction request is written to the `prediction_logs` table (S
 
 ```
 ml-intelligence-platform/
+├── .env.example                 # template for Docker Compose environment variables
 ├── .github/workflows/ci.yml     # lint, generate, train, test, docker build, gitleaks
 ├── artifacts/                   # generated model registry (gitignored)
 ├── data/                        # generated datasets and SQLite DB (gitignored)

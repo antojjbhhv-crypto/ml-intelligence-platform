@@ -1,8 +1,8 @@
 # Чек-лист проверяющего — ML Intelligence Platform
 
-Сборка: модели версии `20261221-101524`, ветка `main`, 6 коммитов. Время: ~5–7 минут (без Docker).
+Сборка: модели версии `20261221-101524`, ветка `main`, 7 коммитов. Время: ~5–7 минут (без Docker).
 
-Команды выполняются в корне распакованного архива, пока не указано иное:
+Шаги 2–9 выполняются в корне распакованного архива, где лежат эти элементы; шаг 1 — до распаковки, в папке с исходным ZIP:
 
 ```
 CHECKLIST.md                      этот файл
@@ -12,13 +12,17 @@ ml-intelligence-platform/         код, тесты, docs, data/raw, artifacts/
 
 Нужны Python 3.12 и git. Docker — только для шага 8.
 
-## 1. Архив цел
+## 1. Архив цел (до распаковки)
+
+Выполните в папке, где лежит исходный `ml-intelligence-platform.zip`:
 
 ```bash
 python -c "import zipfile; z=zipfile.ZipFile('ml-intelligence-platform.zip'); print(len(z.namelist()), z.testzip())"
 ```
 
-Ожидаемо: `74 None` (74 записи, ошибок нет). SHA-256 архива — в сопроводительном сообщении.
+Ожидаемо: `75 None` (75 записей, ошибок нет). SHA-256 архива — в сопроводительном сообщении.
+
+Затем распакуйте архив и перейдите в корень распакованной папки — для шагов 2–9.
 
 ## 2. История коммитов из bundle
 
@@ -28,7 +32,7 @@ git -C repo-from-bundle log --oneline
 git -C repo-from-bundle status --short
 ```
 
-Ожидаемо: ветка `main`, **6 коммитов**, верхний — `Fix checklist test command`; вывод `status` пустой. В логе также должны быть коммиты `6af2188`, `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
+Ожидаемо: ветка `main`, **7 коммитов**, верхний — `Fix checklist step 1 and move DB password to .env`; вывод `status` пустой. В логе также должны быть коммиты `41901bf`, `6af2188`, `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
 
 ## 3. Окружение и зависимости
 
@@ -97,7 +101,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/predict/demand -H "Content-Type: appli
 ## 8. Опционально
 
 - **Дашборд:** `streamlit run src/mlplatform/dashboard/app.py` → `http://localhost:8501`, 5 вкладок.
-- **Docker:** `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL; без запуска — `docker compose config --quiet`.
+- **Docker:** `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`), при желании смените `POSTGRES_PASSWORD` в `.env`, затем `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL. Без `POSTGRES_PASSWORD` команда `docker compose config --quiet` остановится с подсказкой создать `.env`.
 - **Gitleaks** (если установлен): `cd ../repo-from-bundle && gitleaks git . --redact --verbose --exit-code 1` → `no leaks found`.
 - **MLflow:** `pip install -r requirements-mlops.txt && python scripts/train_models.py --mlflow` → 3 run'а в `mlflow.db`, артефакты в `mlartifacts/`.
 

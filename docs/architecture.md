@@ -151,6 +151,7 @@ artifacts/models/
   - `trainer` — генерация данных (если их нет) и обучение; завершается успешно до старта API и дашборда;
   - `api` — Uvicorn на порту 8000, зависит от `postgres` (healthy) и `trainer` (completed);
   - `dashboard` — Streamlit на порту 8501, зависит от `trainer`.
+- Учётные данные PostgreSQL не хранятся в `docker-compose.yml`: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`); без `POSTGRES_PASSWORD` Compose останавливается с подсказкой.
 - Каталоги `data/`, `artifacts/`, `reports/` монтируются в контейнеры как тома.
 - MLflow: `python scripts/train_models.py --mlflow` пишет run'ы в SQLite-хранилище `mlflow.db` (артефакты — в `mlartifacts/`; URI переопределяется флагом `--tracking-uri`); просмотр — `mlflow ui --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts`.
 - CI (`.github/workflows/ci.yml`): job `test` — установка зависимостей, `ruff`, генерация данных, обучение, `pytest`, выгрузка `reports/`; job `docker` — проверка `docker compose config` и сборка образа; job `gitleaks` — скан истории репозитория на секреты (gitleaks 8.30.1).

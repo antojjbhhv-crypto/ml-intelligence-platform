@@ -121,11 +121,15 @@ ModelService ──► FastAPI (/api/v1/...) ──► prediction_logs (SQLite /
 
 ### Docker Compose (одна команда)
 
-Нужен Docker с плагином Compose; Docker Engine должен быть запущен.
+Нужны Docker с плагином Compose и запущенный Docker Engine.
 
 ```bash
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+# при необходимости смените POSTGRES_PASSWORD в .env
 docker compose up --build
 ```
+
+Пароль PostgreSQL не хранится в `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`). Без `POSTGRES_PASSWORD` Compose остановится с подсказкой создать `.env`.
 
 Сервисы:
 
@@ -234,6 +238,7 @@ curl http://127.0.0.1:8000/api/v1/models/metrics
 
 ```
 ml-intelligence-platform/
+├── .env.example                 # шаблон переменных окружения для Docker Compose
 ├── .github/workflows/ci.yml     # линтер, генерация, обучение, тесты, docker build, gitleaks
 ├── artifacts/                   # реестр моделей (генерируется, gitignore)
 ├── data/                        # датасеты и SQLite (генерируются, gitignore)

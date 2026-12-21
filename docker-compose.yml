@@ -4,11 +4,11 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: mlplatform
-      POSTGRES_USER: mlp
-      POSTGRES_PASSWORD: mlp
+      POSTGRES_DB: ${POSTGRES_DB:-mlplatform}
+      POSTGRES_USER: ${POSTGRES_USER:-mlp}
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mlp -d mlplatform"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mlp} -d ${POSTGRES_DB:-mlplatform}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,7 +32,7 @@ services:
     environment:
       MLP_ROOT: /app
       PYTHONPATH: /app/src
-      MLP_DATABASE_URL: postgresql+psycopg://mlp:mlp@postgres:5432/mlplatform
+      MLP_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-mlp}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-mlplatform}"
     ports:
       - "8000:8000"
     volumes:
