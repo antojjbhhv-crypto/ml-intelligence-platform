@@ -295,7 +295,14 @@ class ModelService:
         else:
             risk_level = "medium"
         features_used: dict[str, float | str] = {}
-        for key in [*STOCKOUT_PRIMARY_FEATURES, "stock_cover_days", "stock_vs_reorder", "demand_trend", "demand_volatility"]:
+        feature_keys = [
+            *STOCKOUT_PRIMARY_FEATURES,
+            "stock_cover_days",
+            "stock_vs_reorder",
+            "demand_trend",
+            "demand_volatility",
+        ]
+        for key in feature_keys:
             value = _py(frame.iloc[0][key])
             if isinstance(value, float):
                 value = round(value, 4)
