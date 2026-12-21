@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 
@@ -25,10 +24,11 @@ def log_training_to_mlflow(
         return {"enabled": False, "reason": "mlflow не установлен (pip install -r requirements-mlops.txt)"}
 
     try:
-        if artifact_root:
-            os.environ.setdefault("MLFLOW_DEFAULT_ARTIFACT_ROOT", str(artifact_root))
         if tracking_uri:
             mlflow.set_tracking_uri(tracking_uri)
+        client = mlflow.tracking.MlflowClient()
+        if artifact_root and client.get_experiment_by_name(experiment_name) is None:
+            client.create_experiment(experiment_name, artifact_location=str(artifact_root))
         mlflow.set_experiment(experiment_name)
         dataset = metrics.get("dataset", {})
         runs: list[dict] = []

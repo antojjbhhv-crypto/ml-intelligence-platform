@@ -6,6 +6,7 @@ import json
 
 import numpy as np
 import pytest
+import sklearn
 from sklearn.linear_model import LinearRegression
 
 from mlplatform.models.registry import ModelRegistry
@@ -44,6 +45,24 @@ def test_save_load_and_manifest(tmp_path):
     manifest = json.loads((tmp_path / "models" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["models"]["demo_model"]["version"] == "v2"
     assert manifest["models"]["demo_model"]["metrics"]["mae"] == 0.05
+
+
+def test_save_adds_library_versions_to_metadata(tmp_path):
+    registry = ModelRegistry(tmp_path / "models")
+    saved = registry.save("demo_model", _dummy_model(), {"metrics": {"mae": 0.1}}, version="v1")
+
+    versions = saved.metadata["library_versions"]
+    expected_keys = {"python", "numpy", "pandas", "scikit-learn", "xgboost", "joblib"}
+    assert expected_keys <= set(versions)
+    assert versions["scikit-learn"] == sklearn.__version__
+    assert registry.metadata("demo_model")["library_versions"] == versions
+
+    raw = json.loads((saved.path / "metadata.json").read_text(encoding="utf-8"))
+    assert raw["library_versions"]["scikit-learn"] == sklearn.__version__
+    assert raw["library_versions"]["python"]
+
+    with pytest.raises(FileNotFoundError):
+        registry.metadata("missing_model")
 
 
 def test_auto_version_is_unique(tmp_path):

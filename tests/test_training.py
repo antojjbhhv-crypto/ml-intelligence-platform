@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import pandas as pd
+import sklearn
 
 from mlplatform.models.registry import ModelRegistry
 from mlplatform.training.pipeline import ANOMALY_MODEL, DEMAND_MODEL, MODEL_NAMES, STOCKOUT_MODEL
@@ -23,6 +24,9 @@ def test_training_produced_artifacts_and_metrics(trained_project):
         assert metadata["version"] == "test-v1"
         assert metadata["numeric_features"]
         assert metadata["categorical_features"]
+        assert metadata["library_versions"]["scikit-learn"] == sklearn.__version__
+        assert metadata["library_versions"]["python"]
+        assert metadata["library_versions"]["joblib"]
 
     metrics = json.loads(settings.metrics_path.read_text(encoding="utf-8"))
     assert set(metrics["models"]) == set(MODEL_NAMES)

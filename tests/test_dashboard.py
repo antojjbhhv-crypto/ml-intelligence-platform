@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from streamlit.testing.v1 import AppTest
+import pytest
+
+pytest.importorskip("streamlit", reason="Streamlit не установлен — smoke-тест дашборда пропущен", exc_type=ImportError)
+from streamlit.testing.v1 import AppTest  # noqa: E402
 
 APP_PATH = Path(__file__).resolve().parents[1] / "src" / "mlplatform" / "dashboard" / "app.py"
 

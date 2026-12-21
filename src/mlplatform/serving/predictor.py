@@ -6,6 +6,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import sklearn
 
 from mlplatform.config import Settings
 from mlplatform.data.features import (
@@ -33,6 +34,27 @@ class UnknownSkuError(KeyError):
 
 class ModelsNotAvailableError(RuntimeError):
     """Модели ещё не обучены или артефакты недоступны."""
+
+
+def _major_minor(version: str) -> tuple[int, int] | None:
+    parts = str(version).split(".")
+    try:
+        return int(parts[0]), int(parts[1])
+    except (IndexError, ValueError):
+        return None
+
+
+def check_sklearn_compatibility(module_name: str, metadata: dict) -> None:
+    """Понятная ошибка, если модель обучена другой веткой scikit-learn."""
+    trained = (metadata.get("library_versions") or {}).get("scikit-learn")
+    installed = sklearn.__version__
+    if not trained:
+        return
+    if _major_minor(str(trained)) != _major_minor(installed):
+        raise ModelsNotAvailableError(
+            f"Модель '{module_name}' обучена на scikit-learn {trained}, а установлена {installed}. "
+            "Установите зависимости проекта: pip install -r requirements.txt"
+        )
 
 
 def _py(value: Any) -> Any:
@@ -64,9 +86,9 @@ class ModelService:
         self.settings = settings
         registry = ModelRegistry(settings.models_dir)
         try:
-            self.demand_model, self.demand_metadata = registry.load(DEMAND_MODEL)
-            self.stockout_model, self.stockout_metadata = registry.load(STOCKOUT_MODEL)
-            self.anomaly_model, self.anomaly_metadata = registry.load(ANOMALY_MODEL)
+            self.demand_model, self.demand_metadata = self._load_model(registry, DEMAND_MODEL)
+            self.stockout_model, self.stockout_metadata = self._load_model(registry, STOCKOUT_MODEL)
+            self.anomaly_model, self.anomaly_metadata = self._load_model(registry, ANOMALY_MODEL)
         except FileNotFoundError as exc:
             raise ModelsNotAvailableError(
                 f"Модели не загружены: {exc}. Сначала запустите: python scripts/train_models.py"
@@ -109,6 +131,20 @@ class ModelService:
         )
         self._anomaly_medians: dict = self.anomaly_metadata["medians"]
         self._stockout_threshold = float(self.stockout_metadata["threshold"])
+
+    @staticmethod
+    def _load_model(registry: ModelRegistry, module_name: str) -> tuple[Any, dict]:
+        metadata = registry.metadata(module_name)
+        check_sklearn_compatibility(module_name, metadata)
+        try:
+            return registry.load(module_name, metadata["version"])
+        except FileNotFoundError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise ModelsNotAvailableError(
+                f"Не удалось загрузить модель '{module_name}' версии {metadata['version']}: {exc}. "
+                "Проверьте версии зависимостей из requirements.txt."
+            ) from exc
 
     # ------------------------------------------------------------------ meta
     def models_status(self) -> dict[str, dict]:

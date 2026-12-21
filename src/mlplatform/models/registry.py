@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
 import json
+import platform
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -13,9 +15,30 @@ import joblib
 
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
+_TRACKED_DISTRIBUTIONS = (
+    ("numpy", "numpy"),
+    ("pandas", "pandas"),
+    ("scikit-learn", "sklearn"),
+    ("xgboost", "xgboost"),
+    ("joblib", "joblib"),
+)
+
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+def collect_library_versions() -> dict[str, str]:
+    """Версии Python и библиотек, которыми обучена модель."""
+    versions = {"python": platform.python_version()}
+    for dist_name, module_name in _TRACKED_DISTRIBUTIONS:
+        try:
+            module = importlib.import_module(module_name)
+        except Exception:  # noqa: BLE001
+            versions[dist_name] = "not installed"
+        else:
+            versions[dist_name] = str(getattr(module, "__version__", "unknown"))
+    return versions
 
 
 def _write_json(path: Path, payload: dict) -> None:
@@ -73,7 +96,14 @@ class ModelRegistry:
         model_dir.mkdir(parents=True, exist_ok=True)
 
         saved_at = utc_now().isoformat()
-        full_metadata = {**metadata, "name": name, "version": resolved, "saved_at": saved_at}
+        library_versions = metadata.get("library_versions") or collect_library_versions()
+        full_metadata = {
+            **metadata,
+            "name": name,
+            "version": resolved,
+            "saved_at": saved_at,
+            "library_versions": library_versions,
+        }
 
         joblib.dump(model, model_dir / "model.joblib")
         _write_json(model_dir / "metadata.json", full_metadata)
@@ -91,13 +121,18 @@ class ModelRegistry:
         _write_json(self.manifest_path, manifest)
         return SavedModel(name=name, version=resolved, path=model_dir, metadata=full_metadata)
 
+    def metadata(self, name: str, version: str | None = None) -> dict:
+        resolved = version or self.current_version(name)
+        metadata_path = self.models_dir / name / resolved / "metadata.json"
+        if not metadata_path.exists():
+            raise FileNotFoundError(f"Метаданные модели '{name}' версии '{resolved}' не найдены в {metadata_path}")
+        return json.loads(metadata_path.read_text(encoding="utf-8"))
+
     def load(self, name: str, version: str | None = None) -> tuple[Any, dict]:
         resolved = version or self.current_version(name)
         model_dir = self.models_dir / name / resolved
         model_path = model_dir / "model.joblib"
-        metadata_path = model_dir / "metadata.json"
-        if not model_path.exists() or not metadata_path.exists():
-            raise FileNotFoundError(f"Артефакты модели '{name}' версии '{resolved}' не найдены в {model_dir}")
-        model = joblib.load(model_path)
-        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-        return model, metadata
+        metadata = self.metadata(name, resolved)
+        if not model_path.exists():
+            raise FileNotFoundError(f"Артефакт модели '{name}' версии '{resolved}' не найден в {model_dir}")
+        return joblib.load(model_path), metadata

@@ -13,6 +13,7 @@ dist/
 /artifacts/
 /mlflow.db
 /mlartifacts/
+/mlruns/
 /reports/mlflow_status.json
 
 # Из отчётов коммитятся только metrics.json и figures/
