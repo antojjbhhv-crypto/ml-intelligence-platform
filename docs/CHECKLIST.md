@@ -1,6 +1,6 @@
 # Чек-лист проверяющего — ML Intelligence Platform
 
-Сборка: модели версии `20261221-101524`, ветка `main`, 5 коммитов. Время: ~5–7 минут (без Docker).
+Сборка: модели версии `20261221-101524`, ветка `main`, 6 коммитов. Время: ~5–7 минут (без Docker).
 
 Команды выполняются в корне распакованного архива, пока не указано иное:
 
@@ -28,7 +28,7 @@ git -C repo-from-bundle log --oneline
 git -C repo-from-bundle status --short
 ```
 
-Ожидаемо: ветка `main`, **5 коммитов**, верхний — `Add reviewer verification checklist`; вывод `status` пустой. В логе должны быть коммиты `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
+Ожидаемо: ветка `main`, **6 коммитов**, верхний — `Fix checklist test command`; вывод `status` пустой. В логе также должны быть коммиты `6af2188`, `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
 
 ## 3. Окружение и зависимости
 
@@ -66,7 +66,7 @@ python -c "import json; from pathlib import Path; m=json.loads(Path('artifacts/m
 Понятная ошибка при несовместимой ветке scikit-learn проверяется тестом:
 
 ```bash
-pytest tests/test_compatibility.py -q
+pytest tests/test_compatibility.py
 ```
 
 Ожидаемо: `4 passed`. При чужой ветке scikit-learn `ModelService` не загружает модели и сообщает причину, API отвечает `degraded`/503 с пояснением в `/health.detail`.
