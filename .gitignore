@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Генерируемые данные, артефакты и трекинг экспериментов
+data/
+artifacts/
+mlflow.db
+mlartifacts/
+reports/mlflow_status.json
+
+# Из отчётов коммитятся только metrics.json и figures/
+reports/*.csv
+reports/*.json
+!reports/metrics.json
+
+# Среда и IDE
+.env
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,75 @@
+name: ml-intelligence-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mlplatform
+      POSTGRES_USER: mlp
+      POSTGRES_PASSWORD: mlp
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlp -d mlplatform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  trainer:
+    build: .
+    command: sh -c "python scripts/generate_data.py && python scripts/train_models.py"
+    environment:
+      MLP_ROOT: /app
+      PYTHONPATH: /app/src
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports
+    restart: "no"
+
+  api:
+    build: .
+    environment:
+      MLP_ROOT: /app
+      PYTHONPATH: /app/src
+      MLP_DATABASE_URL: postgresql+psycopg://mlp:mlp@postgres:5432/mlplatform
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      trainer:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  dashboard:
+    build: .
+    command: streamlit run src/mlplatform/dashboard/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    environment:
+      MLP_ROOT: /app
+      PYTHONPATH: /app/src
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports
+    depends_on:
+      trainer:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
