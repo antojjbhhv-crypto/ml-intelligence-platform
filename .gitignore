@@ -8,17 +8,17 @@ __pycache__/
 build/
 dist/
 
-# Генерируемые данные, артефакты и трекинг экспериментов
-data/
-artifacts/
-mlflow.db
-mlartifacts/
-reports/mlflow_status.json
+# Генерируемые данные, артефакты и трекинг экспериментов (только в корне проекта)
+/data/
+/artifacts/
+/mlflow.db
+/mlartifacts/
+/reports/mlflow_status.json
 
 # Из отчётов коммитятся только metrics.json и figures/
-reports/*.csv
-reports/*.json
-!reports/metrics.json
+/reports/*.csv
+/reports/*.json
+!/reports/metrics.json
 
 # Среда и IDE
 .env
