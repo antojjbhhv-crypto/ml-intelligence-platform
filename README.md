@@ -188,6 +188,8 @@ git clone ml-intelligence-platform.bundle ml-intelligence-platform-git
 cd ml-intelligence-platform-git && git log --oneline
 ```
 
+A step-by-step reviewer checklist (in Russian) is in [docs/CHECKLIST.md](docs/CHECKLIST.md) and at the archive root as `CHECKLIST.md`.
+
 ## API examples
 
 Full reference with schemas and error codes: [docs/api.md](docs/api.md). Interactive docs: `http://127.0.0.1:8000/docs`.

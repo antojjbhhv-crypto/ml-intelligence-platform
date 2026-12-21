@@ -187,6 +187,8 @@ git clone ml-intelligence-platform.bundle ml-intelligence-platform-git
 cd ml-intelligence-platform-git && git log --oneline
 ```
 
+Пошаговый чек-лист проверяющего — [docs/CHECKLIST.md](docs/CHECKLIST.md) и `CHECKLIST.md` в корне архива.
+
 ## Примеры API
 
 Полное описание с контрактами и кодами ошибок: [docs/api.md](docs/api.md). Интерактивная документация: `http://127.0.0.1:8000/docs`.
