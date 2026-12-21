@@ -125,11 +125,11 @@ ModelService ──► FastAPI (/api/v1/...) ──► prediction_logs (SQLite /
 
 ```bash
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
-# ОБЯЗАТЕЛЬНО: замените демонстрационный POSTGRES_PASSWORD=change-me в .env на свой пароль
+# ОБЯЗАТЕЛЬНО: задайте непустой POSTGRES_PASSWORD в .env перед запуском Compose
 docker compose up --build
 ```
 
-Пароль PostgreSQL не хранится в `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`). **Перед первым запуском обязательно замените демонстрационный пароль `change-me` в `.env` на собственный** — запускать стек с примером пароля не следует. Без `POSTGRES_PASSWORD` Compose остановится с подсказкой создать `.env`.
+Пароль PostgreSQL не хранится в `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`). В шаблоне `POSTGRES_PASSWORD` намеренно оставлен пустым, поэтому `docker compose up` остановится с подсказкой, пока вы не зададите собственный пароль. CI проверяет, что Compose отклоняет неизменённый `.env.example`.
 
 Сервисы:
 
@@ -276,7 +276,7 @@ ml-intelligence-platform/
 - **Общий код признаков**: обучение и инференс вызывают одни и те же `build_demand_features`, `build_stockout_features`, `build_anomaly_features`.
 - **Выбор на validation, отчёт на test**: кандидаты сравниваются на validation, лучшая модель дообучается на train + validation и один раз оценивается на test; для спроса рядом показан наивный baseline.
 - **Реестр с метаданными**: версия модели хранит `model.joblib` и `metadata.json` (признаки, параметры, метрики, порог/статистики); `manifest.json` определяет текущую версию для API.
-- **Загрузка с учётом окружения**: каждый `metadata.json` хранит `library_versions` (Python, numpy, pandas, scikit-learn, xgboost, joblib). Перед загрузкой `ModelService` сверяет major.minor scikit-learn обучения с установленной версией и при расхождении выдаёт понятную ошибку вместо сбоя внутри joblib.
+- **Загрузка с учётом окружения**: каждый `metadata.json` хранит `library_versions` (Python, numpy, pandas, scikit-learn, xgboost, joblib). Перед загрузкой `ModelService` сверяет major.minor обучения и установленных версий для numpy, pandas, scikit-learn, xgboost и joblib и при расхождении выдаёт понятную ошибку со списком всех несовпадений вместо сбоя внутри joblib.
 - **Деградация без падения**: если моделей нет или они несовместимы, API стартует в состоянии `degraded`, `/health` сообщает причину, а эндпоинты предсказаний отвечают 503; недоступность БД не блокирует предсказания.
 - **Честное происхождение данных**: все данные синтетические и создаются кодом репозитория; метки внедрённых аномалий используются только для оценки.
 

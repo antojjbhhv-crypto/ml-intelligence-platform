@@ -67,13 +67,13 @@ python -c "import json; from pathlib import Path; m=json.loads(Path('artifacts/m
 
 Ожидаемо: у всех трёх моделей версия `20261221-101524`, в `library_versions` — `python 3.12.10`, `numpy 2.5.5`, `pandas 3.1.2`, `scikit-learn 1.10.0`, `xgboost 3.4.1`, `joblib 1.6.0`.
 
-Понятная ошибка при несовместимой ветке scikit-learn проверяется тестом:
+Понятная ошибка при несовместимой ветке любой чувствительной к сериализации зависимости (numpy, pandas, scikit-learn, xgboost, joblib) проверяется тестами:
 
 ```bash
 pytest tests/test_compatibility.py
 ```
 
-Ожидаемо: `4 passed`. При чужой ветке scikit-learn `ModelService` не загружает модели и сообщает причину, API отвечает `degraded`/503 с пояснением в `/health.detail`.
+Ожидаемо: `10 passed`. При чужой ветке любой из этих библиотек `ModelService` не загружает модели и сообщает причину, API отвечает `degraded`/503 с пояснением в `/health.detail`.
 
 ## 6. Загрузка моделей и инференс
 
@@ -101,7 +101,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/predict/demand -H "Content-Type: appli
 ## 8. Опционально
 
 - **Дашборд:** `streamlit run src/mlplatform/dashboard/app.py` → `http://localhost:8501`, 5 вкладок.
-- **Docker:** `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`), обязательно замените демонстрационный `POSTGRES_PASSWORD=change-me` в `.env` на собственный пароль, затем `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL. Без `POSTGRES_PASSWORD` команда `docker compose config --quiet` остановится с подсказкой создать `.env`.
+- **Docker:** `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`), задайте непустой `POSTGRES_PASSWORD` в `.env`, затем `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL. В шаблоне `.env.example` поле `POSTGRES_PASSWORD` пустое, поэтому `docker compose --env-file .env.example config --quiet` завершается ошибкой; CI это проверяет.
 - **Gitleaks** (если установлен): `cd ../repo-from-bundle && gitleaks git . --redact --verbose --exit-code 1` → `no leaks found`.
 - **MLflow:** `pip install -r requirements-mlops.txt && python scripts/train_models.py --mlflow` → 3 run'а в `mlflow.db`, артефакты в `mlartifacts/`.
 

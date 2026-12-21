@@ -51,6 +51,13 @@ jobs:
           POSTGRES_PASSWORD: ci-demo-password
         run: docker compose config --quiet
 
+      - name: Reject empty POSTGRES_PASSWORD from template
+        run: |
+          if docker compose --env-file .env.example config --quiet >/dev/null 2>&1; then
+            echo "docker-compose accepted the empty POSTGRES_PASSWORD from .env.example" >&2
+            exit 1
+          fi
+
       - name: Build Docker image
         run: docker build -t ml-intelligence-platform:ci .
 

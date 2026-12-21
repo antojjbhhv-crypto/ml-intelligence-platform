@@ -165,7 +165,7 @@ ML Intelligence Platform — автономная платформа машин�
 - `artifacts/models/manifest.json` хранит текущую версию каждого модуля и сводные метрики.
 - Метаданные включают: имя и версию, дату обучения, параметры, метрики, порог, список признаков, категориальные признаки, версии Python и библиотек (`library_versions`: numpy, pandas, scikit-learn, xgboost, joblib), размер обучающей выборки.
 - Загрузка модели для инференса выполняется только по манифесту.
-- Перед загрузкой `ModelService` сверяет `library_versions["scikit-learn"]` с установленной версией: при расхождении ветки major.minor модели не загружаются, сервис сообщает понятную причину и переходит в состояние `degraded` (эндпоинты предсказаний отвечают 503).
+- Перед загрузкой `ModelService` сверяет `library_versions` для numpy, pandas, scikit-learn, xgboost и joblib с установленными версиями: при расхождении ветки major.minor (или отсутствии библиотеки) модели не загружаются, сервис сообщает понятную причину со списком несовпадений и переходит в состояние `degraded` (эндпоинты предсказаний отвечают 503).
 
 ### 4.5. REST API
 
@@ -198,7 +198,7 @@ ML Intelligence Platform — автономная платформа машин�
 - Логирование параметров, метрик и метаданных в MLflow (если установлен и включён), эксперимент `ml-intelligence-platform`.
 - `Dockerfile` и `docker-compose.yml`: сервисы `postgres`, `trainer` (генерация + обучение), `api`, `dashboard`.
 - GitHub Actions: установка зависимостей, ruff, генерация данных, обучение, pytest, сборка Docker-образа (с проверкой `docker compose config`) и gitleaks (скан истории на секреты).
-- Секреты и данные в репозиторий не коммитятся; `.gitignore` исключает `data/`, `artifacts/`, `mlflow.db`, `mlartifacts/`, `.env`. Пароль PostgreSQL для Docker Compose задаётся только через `.env` (шаблон — `.env.example`), в `docker-compose.yml` не хранится; демонстрационный `change-me` из шаблона подлежит обязательной замене перед запуском.
+- Секреты и данные в репозиторий не коммитятся; `.gitignore` исключает `data/`, `artifacts/`, `mlflow.db`, `mlartifacts/`, `.env`. Пароль PostgreSQL для Docker Compose задаётся только через `.env` (шаблон — `.env.example`), в `docker-compose.yml` не хранится; в шаблоне поле `POSTGRES_PASSWORD` пустое, поэтому Compose не запускается без явно заданного пароля (это проверяется в CI).
 
 ---
 

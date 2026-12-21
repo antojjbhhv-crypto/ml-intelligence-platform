@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import importlib
 from typing import Any
 
 import numpy as np
 import pandas as pd
-import sklearn
 
 from mlplatform.config import Settings
 from mlplatform.data.features import (
@@ -16,7 +16,7 @@ from mlplatform.data.features import (
     build_stockout_features,
     derive_stockout_features,
 )
-from mlplatform.models.registry import ModelRegistry
+from mlplatform.models.registry import TRACKED_DISTRIBUTIONS, ModelRegistry
 from mlplatform.training.pipeline import (
     ANOMALY_MODEL,
     DEMAND_MODEL,
@@ -44,17 +44,53 @@ def _major_minor(version: str) -> tuple[int, int] | None:
         return None
 
 
-def check_sklearn_compatibility(module_name: str, metadata: dict) -> None:
-    """Понятная ошибка, если модель обучена другой веткой scikit-learn."""
-    trained = (metadata.get("library_versions") or {}).get("scikit-learn")
-    installed = sklearn.__version__
-    if not trained:
+def _installed_version(module_name: str) -> str | None:
+    try:
+        module = importlib.import_module(module_name)
+    except Exception:  # noqa: BLE001
+        return None
+    version = getattr(module, "__version__", None)
+    return None if version is None else str(version)
+
+
+def check_library_compatibility(module_name: str, metadata: dict) -> None:
+    """Понятная ошибка, если модель обучена на несовместимых версиях библиотек."""
+    versions = metadata.get("library_versions") or {}
+    if not isinstance(versions, dict) or not versions:
         return
-    if _major_minor(str(trained)) != _major_minor(installed):
+
+    mismatches: list[str] = []
+    for dist_name, import_name in TRACKED_DISTRIBUTIONS:
+        trained = versions.get(dist_name)
+        if not trained or str(trained) in {"unknown", "not installed"}:
+            continue
+
+        installed = _installed_version(import_name)
+        if installed is None:
+            mismatches.append(f"{dist_name}: модель обучена на {trained}, библиотека не установлена")
+            continue
+
+        trained_branch = _major_minor(str(trained))
+        installed_branch = _major_minor(installed)
+        if trained_branch is None or installed_branch is None:
+            continue
+
+        if trained_branch != installed_branch:
+            mismatches.append(
+                f"{dist_name}: модель обучена на {trained}, установлена {installed}"
+            )
+
+    if mismatches:
+        details = "; ".join(mismatches)
         raise ModelsNotAvailableError(
-            f"Модель '{module_name}' обучена на scikit-learn {trained}, а установлена {installed}. "
+            f"Модель '{module_name}' несовместима с окружением: {details}. "
             "Установите зависимости проекта: pip install -r requirements.txt"
         )
+
+
+def check_sklearn_compatibility(module_name: str, metadata: dict) -> None:
+    """Обратная совместимость: прежнее имя проверки совместимости библиотек."""
+    check_library_compatibility(module_name, metadata)
 
 
 def _py(value: Any) -> Any:
@@ -135,7 +171,7 @@ class ModelService:
     @staticmethod
     def _load_model(registry: ModelRegistry, module_name: str) -> tuple[Any, dict]:
         metadata = registry.metadata(module_name)
-        check_sklearn_compatibility(module_name, metadata)
+        check_library_compatibility(module_name, metadata)
         try:
             return registry.load(module_name, metadata["version"])
         except FileNotFoundError:

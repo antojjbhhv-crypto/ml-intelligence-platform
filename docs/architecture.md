@@ -130,7 +130,7 @@ artifacts/models/
 3. строит последние снимки признаков риска дефицита;
 4. хранит медианы аномалий.
 
-Перед загрузкой каждой модели `ModelService` проверяет `library_versions["scikit-learn"]`: если ветка major.minor отличается от установленной, выбрасывается `ModelsNotAvailableError` с понятным сообщением (установите зависимости из `requirements.txt`), API переходит в `degraded`, а дашборд показывает ошибку. Это защищает от невнятных сбоев joblib при несовместимой версии scikit-learn.
+Перед загрузкой каждой модели `ModelService` сверяет ветки major.minor для numpy, pandas, scikit-learn, xgboost и joblib из `library_versions` с установленными версиями. При любом расхождении (или отсутствии библиотеки) выбрасывается `ModelsNotAvailableError` со списком всех несовпадений и подсказкой установить зависимости из `requirements.txt`; API переходит в `degraded`, а дашборд показывает ошибку. Это защищает от невнятных сбоев joblib при несовместимых версиях зависимостей.
 
 - **Demand**: рекурсивный прогноз. Для каждого шага строится строка признаков на будущую дату (промо = 0) теми же функциями `build_demand_features`, что и при обучении; предсказание добавляется в историю и используется как лаг для следующего шага. Значение обрезается снизу нулём.
 - **Stockout**: берётся последний снимок SKU; переданные в запросе первичные признаки заменяют снимок; производные пересчитываются `derive_stockout_features`. Уровень риска: `< 0.35` — low, `≥ 0.65` — high, иначе medium; `will_stockout = probability ≥ threshold`.
@@ -151,7 +151,7 @@ artifacts/models/
   - `trainer` — генерация данных (если их нет) и обучение; завершается успешно до старта API и дашборда;
   - `api` — Uvicorn на порту 8000, зависит от `postgres` (healthy) и `trainer` (completed);
   - `dashboard` — Streamlit на порту 8501, зависит от `trainer`.
-- Учётные данные PostgreSQL не хранятся в `docker-compose.yml`: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`); перед первым запуском демонстрационный `change-me` в `.env` необходимо заменить на собственный пароль; без `POSTGRES_PASSWORD` Compose останавливается с подсказкой.
+- Учётные данные PostgreSQL не хранятся в `docker-compose.yml`: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`); в шаблоне `POSTGRES_PASSWORD` пустой, поэтому без собственного непустого пароля Compose останавливается с подсказкой.
 - Каталоги `data/`, `artifacts/`, `reports/` монтируются в контейнеры как тома.
 - MLflow: `python scripts/train_models.py --mlflow` пишет run'ы в SQLite-хранилище `mlflow.db` (артефакты — в `mlartifacts/`; URI переопределяется флагом `--tracking-uri`); просмотр — `mlflow ui --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts`.
 - CI (`.github/workflows/ci.yml`): job `test` — установка зависимостей, `ruff`, генерация данных, обучение, `pytest`, выгрузка `reports/`; job `docker` — проверка `docker compose config` и сборка образа; job `gitleaks` — скан истории репозитория на секреты (gitleaks 8.30.1).

@@ -15,13 +15,15 @@ import joblib
 
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
-_TRACKED_DISTRIBUTIONS = (
+TRACKED_DISTRIBUTIONS = (
     ("numpy", "numpy"),
     ("pandas", "pandas"),
     ("scikit-learn", "sklearn"),
     ("xgboost", "xgboost"),
     ("joblib", "joblib"),
 )
+
+_TRACKED_DISTRIBUTIONS = TRACKED_DISTRIBUTIONS
 
 
 def utc_now() -> datetime:
