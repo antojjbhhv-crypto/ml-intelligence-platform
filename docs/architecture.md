@@ -118,7 +118,7 @@ artifacts/models/
 ```
 
 - Версия по умолчанию — UTC-время запуска `YYYYMMDD-HHMMSS`.
-- `metadata.json` содержит имя модели, параметры, метрики, порог (для stockout), списки признаков, разбиение, размер обучающей выборки, медианы (для anomaly).
+- `metadata.json` содержит имя модели, параметры, метрики, порог (для stockout), списки признаков, разбиение, размер обучающей выборки, медианы (для anomaly) и `library_versions` — версии Python, numpy, pandas, scikit-learn, xgboost, joblib на момент обучения.
 - `manifest.json` указывает текущую версию каждого модуля и её сводные метрики; сервис загружает модели только по манифесту.
 
 ## 7. Инференс
@@ -129,6 +129,8 @@ artifacts/models/
 2. загружает справочник SKU и историю спроса;
 3. строит последние снимки признаков риска дефицита;
 4. хранит медианы аномалий.
+
+Перед загрузкой каждой модели `ModelService` проверяет `library_versions["scikit-learn"]`: если ветка major.minor отличается от установленной, выбрасывается `ModelsNotAvailableError` с понятным сообщением (установите зависимости из `requirements.txt`), API переходит в `degraded`, а дашборд показывает ошибку. Это защищает от невнятных сбоев joblib при несовместимой версии scikit-learn.
 
 - **Demand**: рекурсивный прогноз. Для каждого шага строится строка признаков на будущую дату (промо = 0) теми же функциями `build_demand_features`, что и при обучении; предсказание добавляется в историю и используется как лаг для следующего шага. Значение обрезается снизу нулём.
 - **Stockout**: берётся последний снимок SKU; переданные в запросе первичные признаки заменяют снимок; производные пересчитываются `derive_stockout_features`. Уровень риска: `< 0.35` — low, `≥ 0.65` — high, иначе medium; `will_stockout = probability ≥ threshold`.
@@ -151,7 +153,7 @@ artifacts/models/
   - `dashboard` — Streamlit на порту 8501, зависит от `trainer`.
 - Каталоги `data/`, `artifacts/`, `reports/` монтируются в контейнеры как тома.
 - MLflow: `python scripts/train_models.py --mlflow` пишет run'ы в SQLite-хранилище `mlflow.db` (артефакты — в `mlartifacts/`; URI переопределяется флагом `--tracking-uri`); просмотр — `mlflow ui --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts`.
-- CI (`.github/workflows/ci.yml`): установка зависимостей, `ruff`, генерация данных, обучение, `pytest`, выгрузка `reports/`.
+- CI (`.github/workflows/ci.yml`): job `test` — установка зависимостей, `ruff`, генерация данных, обучение, `pytest`, выгрузка `reports/`; job `docker` — проверка `docker compose config` и сборка образа; job `gitleaks` — скан истории репозитория на секреты (gitleaks 8.30.1).
 
 ## 10. Ограничения и возможные направления развития
 

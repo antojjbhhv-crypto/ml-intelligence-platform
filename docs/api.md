@@ -21,7 +21,7 @@
 | --- | --- |
 | 400/422 | невалидное тело или параметры запроса |
 | 404 | неизвестный `sku_id` |
-| 503 | модели не обучены или недоступны |
+| 503 | модели не обучены, не загружены или несовместимы с установленной версией scikit-learn |
 | 500 | непредвиденная ошибка |
 
 ---
@@ -40,15 +40,15 @@ curl http://127.0.0.1:8000/health
   "version": "1.0.0",
   "database": "ok",
   "models": {
-    "demand_forecasting": "20261221-090653",
-    "stockout_prediction": "20261221-090653",
-    "anomaly_detection": "20261221-090653"
+    "demand_forecasting": "20261221-101524",
+    "stockout_prediction": "20261221-101524",
+    "anomaly_detection": "20261221-101524"
   },
   "detail": null
 }
 ```
 
-Если модели не загружены: `status = "degraded"`, версии `null`, в `detail` — причина; эндпоинты предсказаний отвечают `503`.
+Если модели не загружены или несовместимы с окружением (например, другая ветка scikit-learn), `status = "degraded"`, версии `null`, в `detail` — причина; эндпоинты предсказаний отвечают `503`.
 
 ---
 
@@ -78,7 +78,7 @@ curl http://127.0.0.1:8000/health
     {"date": "2026-06-27", "predicted_demand": 65.55}
   ],
   "model_name": "xgboost",
-  "model_version": "20261221-090653"
+  "model_version": "20261221-101524"
 }
 ```
 
@@ -123,7 +123,7 @@ curl http://127.0.0.1:8000/health
     "demand_volatility": 0.2096
   },
   "model_name": "random_forest",
-  "model_version": "20261221-090653"
+  "model_version": "20261221-101524"
 }
 ```
 
@@ -208,7 +208,7 @@ curl http://127.0.0.1:8000/health
     }
   ],
   "model_name": "isolation_forest",
-  "model_version": "20261221-090653"
+  "model_version": "20261221-101524"
 }
 ```
 

@@ -58,7 +58,7 @@ ModelService ──► FastAPI (/api/v1/...) ──► prediction_logs (SQLite /
 
 ## Результаты реального запуска обучения
 
-Конфигурация: `DataConfig(n_skus=40, days=540, seed=42, n_operations=6000, anomaly_rate=0.025)`, `TrainConfig(seed=42)`. Версия моделей в запуске: `20261221-090653`.
+Конфигурация: `DataConfig(n_skus=40, days=540, seed=42, n_operations=6000, anomaly_rate=0.025)`, `TrainConfig(seed=42)`. Версия моделей в запуске: `20261221-101524`.
 
 ### Demand Forecasting
 
@@ -171,9 +171,20 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlar
 
 ### Тесты и линтер
 
+Используйте Python 3.12 и зависимости из `requirements-dev.txt`: обученные модели — это joblib-артефакты, поэтому нужна ветка scikit-learn 1.10.x (при расхождении major.minor с версией обучения `ModelService` сообщает понятную ошибку, а API работает в состоянии `degraded`). Smoke-тест дашборда автоматически пропускается, если Streamlit не установлен.
+
 ```bash
-pytest          # API, признаки, генератор, реестр, пайплайн обучения
+pytest          # API, признаки, генератор, реестр, пайплайн обучения, совместимость, дашборд
 ruff check src scripts tests
+```
+
+### Проверочный архив
+
+Проверочный архив `ml-intelligence-platform.zip` содержит папку проекта и лежащий рядом `ml-intelligence-platform.bundle`. Bundle хранит полную историю git (сам каталог `.git` в папку проекта не включается):
+
+```bash
+git clone ml-intelligence-platform.bundle ml-intelligence-platform-git
+cd ml-intelligence-platform-git && git log --oneline
 ```
 
 ## Примеры API
@@ -221,7 +232,7 @@ curl http://127.0.0.1:8000/api/v1/models/metrics
 
 ```
 ml-intelligence-platform/
-├── .github/workflows/ci.yml     # линтер, генерация, обучение, тесты
+├── .github/workflows/ci.yml     # линтер, генерация, обучение, тесты, docker build, gitleaks
 ├── artifacts/                   # реестр моделей (генерируется, gitignore)
 ├── data/                        # датасеты и SQLite (генерируются, gitignore)
 ├── docs/
@@ -258,7 +269,8 @@ ml-intelligence-platform/
 - **Общий код признаков**: обучение и инференс вызывают одни и те же `build_demand_features`, `build_stockout_features`, `build_anomaly_features`.
 - **Выбор на validation, отчёт на test**: кандидаты сравниваются на validation, лучшая модель дообучается на train + validation и один раз оценивается на test; для спроса рядом показан наивный baseline.
 - **Реестр с метаданными**: версия модели хранит `model.joblib` и `metadata.json` (признаки, параметры, метрики, порог/статистики); `manifest.json` определяет текущую версию для API.
-- **Деградация без падения**: если моделей нет, API стартует в состоянии `degraded`, `/health` сообщает об этом, а эндпоинты предсказаний отвечают 503; недоступность БД не блокирует предсказания.
+- **Загрузка с учётом окружения**: каждый `metadata.json` хранит `library_versions` (Python, numpy, pandas, scikit-learn, xgboost, joblib). Перед загрузкой `ModelService` сверяет major.minor scikit-learn обучения с установленной версией и при расхождении выдаёт понятную ошибку вместо сбоя внутри joblib.
+- **Деградация без падения**: если моделей нет или они несовместимы, API стартует в состоянии `degraded`, `/health` сообщает причину, а эндпоинты предсказаний отвечают 503; недоступность БД не блокирует предсказания.
 - **Честное происхождение данных**: все данные синтетические и создаются кодом репозитория; метки внедрённых аномалий используются только для оценки.
 
 ## Ограничения и развитие

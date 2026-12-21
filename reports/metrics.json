@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-21T09:07:02.864680+00:00",
+  "generated_at": "2026-12-21T10:20:56.087538+00:00",
   "project_version": "1.0.0",
-  "version": "20261221-090653",
+  "version": "20261221-101524",
   "dataset": {
     "generated_at": "2026-12-21T08:41:53.065926+00:00",
     "seed": 42,
@@ -44,8 +44,8 @@
   },
   "models": {
     "demand_forecasting": {
-      "version": "20261221-090653",
-      "trained_at": "2026-12-21T09:06:58.981830+00:00",
+      "version": "20261221-101524",
+      "trained_at": "2026-12-21T10:20:52.075070+00:00",
       "selection_metric": "validation RMSE (меньше — лучше)",
       "best_model": "xgboost",
       "best_params": {
@@ -134,8 +134,8 @@
       }
     },
     "stockout_prediction": {
-      "version": "20261221-090653",
-      "trained_at": "2026-12-21T09:07:01.672565+00:00",
+      "version": "20261221-101524",
+      "trained_at": "2026-12-21T10:20:54.850188+00:00",
       "selection_metric": "validation ROC-AUC (больше — лучше)",
       "best_model": "random_forest",
       "best_params": {
@@ -240,8 +240,8 @@
       }
     },
     "anomaly_detection": {
-      "version": "20261221-090653",
-      "trained_at": "2026-12-21T09:07:02.751159+00:00",
+      "version": "20261221-101524",
+      "trained_at": "2026-12-21T10:20:55.949201+00:00",
       "best_model": "isolation_forest",
       "params": {
         "n_estimators": 300,
