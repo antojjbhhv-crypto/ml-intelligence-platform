@@ -1,6 +1,6 @@
 # Чек-лист проверяющего — ML Intelligence Platform
 
-Сборка: модели версии `20261221-101524`, ветка `main`, 7 коммитов. Время: ~5–7 минут (без Docker).
+Сборка: модели версии `20261221-101524`, ветка `main`, 8 коммитов. Время: ~5–7 минут (без Docker).
 
 Шаги 2–9 выполняются в корне распакованного архива, где лежат эти элементы; шаг 1 — до распаковки, в папке с исходным ZIP:
 
@@ -32,7 +32,7 @@ git -C repo-from-bundle log --oneline
 git -C repo-from-bundle status --short
 ```
 
-Ожидаемо: ветка `main`, **7 коммитов**, верхний — `Fix checklist step 1 and move DB password to .env`; вывод `status` пустой. В логе также должны быть коммиты `41901bf`, `6af2188`, `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
+Ожидаемо: ветка `main`, **8 коммитов**, верхний — `Require replacing placeholder DB password before Docker start`; вывод `status` пустой. В логе также должны быть коммиты `340d5a6`, `41901bf`, `6af2188`, `1d7cdce`, `fa50c90`, `ca270f7`, `af6aa63`.
 
 ## 3. Окружение и зависимости
 
@@ -101,7 +101,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/predict/demand -H "Content-Type: appli
 ## 8. Опционально
 
 - **Дашборд:** `streamlit run src/mlplatform/dashboard/app.py` → `http://localhost:8501`, 5 вкладок.
-- **Docker:** `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`), при желании смените `POSTGRES_PASSWORD` в `.env`, затем `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL. Без `POSTGRES_PASSWORD` команда `docker compose config --quiet` остановится с подсказкой создать `.env`.
+- **Docker:** `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`), обязательно замените демонстрационный `POSTGRES_PASSWORD=change-me` в `.env` на собственный пароль, затем `docker compose up --build` (нужен запущенный Docker) → API `:8000`, дашборд `:8501`, PostgreSQL. Без `POSTGRES_PASSWORD` команда `docker compose config --quiet` остановится с подсказкой создать `.env`.
 - **Gitleaks** (если установлен): `cd ../repo-from-bundle && gitleaks git . --redact --verbose --exit-code 1` → `no leaks found`.
 - **MLflow:** `pip install -r requirements-mlops.txt && python scripts/train_models.py --mlflow` → 3 run'а в `mlflow.db`, артефакты в `mlartifacts/`.
 

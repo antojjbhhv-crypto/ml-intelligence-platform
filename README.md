@@ -125,11 +125,11 @@ Requirements: Docker with the Compose plugin and a running Docker Engine.
 
 ```bash
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
-# set your own POSTGRES_PASSWORD in .env if needed
+# REQUIRED: replace the placeholder POSTGRES_PASSWORD=change-me in .env with your own password
 docker compose up --build
 ```
 
-Database credentials are not hardcoded in `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` come from `.env` (template: `.env.example`; `.env` is gitignored). Without `POSTGRES_PASSWORD` Compose stops with a hint to create `.env`.
+Database credentials are not hardcoded in `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` come from `.env` (template: `.env.example`; `.env` is gitignored). **Before the first start, replace the placeholder `change-me` in `.env` with your own password** — do not run the stack with the example password. Without `POSTGRES_PASSWORD` Compose stops with a hint to create `.env`.
 
 Services:
 

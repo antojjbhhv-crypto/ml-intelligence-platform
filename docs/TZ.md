@@ -198,7 +198,7 @@ ML Intelligence Platform — автономная платформа машин�
 - Логирование параметров, метрик и метаданных в MLflow (если установлен и включён), эксперимент `ml-intelligence-platform`.
 - `Dockerfile` и `docker-compose.yml`: сервисы `postgres`, `trainer` (генерация + обучение), `api`, `dashboard`.
 - GitHub Actions: установка зависимостей, ruff, генерация данных, обучение, pytest, сборка Docker-образа (с проверкой `docker compose config`) и gitleaks (скан истории на секреты).
-- Секреты и данные в репозиторий не коммитятся; `.gitignore` исключает `data/`, `artifacts/`, `mlflow.db`, `mlartifacts/`, `.env`. Пароль PostgreSQL для Docker Compose задаётся только через `.env` (шаблон — `.env.example`), в `docker-compose.yml` не хранится.
+- Секреты и данные в репозиторий не коммитятся; `.gitignore` исключает `data/`, `artifacts/`, `mlflow.db`, `mlartifacts/`, `.env`. Пароль PostgreSQL для Docker Compose задаётся только через `.env` (шаблон — `.env.example`), в `docker-compose.yml` не хранится; демонстрационный `change-me` из шаблона подлежит обязательной замене перед запуском.
 
 ---
 

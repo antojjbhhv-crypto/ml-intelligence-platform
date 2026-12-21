@@ -125,11 +125,11 @@ ModelService ──► FastAPI (/api/v1/...) ──► prediction_logs (SQLite /
 
 ```bash
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
-# при необходимости смените POSTGRES_PASSWORD в .env
+# ОБЯЗАТЕЛЬНО: замените демонстрационный POSTGRES_PASSWORD=change-me в .env на свой пароль
 docker compose up --build
 ```
 
-Пароль PostgreSQL не хранится в `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`). Без `POSTGRES_PASSWORD` Compose остановится с подсказкой создать `.env`.
+Пароль PostgreSQL не хранится в `docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD` и `POSTGRES_DB` берутся из `.env` (шаблон — `.env.example`, сам `.env` в `.gitignore`). **Перед первым запуском обязательно замените демонстрационный пароль `change-me` в `.env` на собственный** — запускать стек с примером пароля не следует. Без `POSTGRES_PASSWORD` Compose остановится с подсказкой создать `.env`.
 
 Сервисы:
 
